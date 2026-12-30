@@ -36,15 +36,18 @@ type Patch struct {
 	Released string `json:"released"`
 }
 
-// Release is one Go minor version with its highlights.
+// Release is one Go version: either a minor release with its highlights or a
+// patch release with a short summary of the fixes.
 type Release struct {
+	Kind     string    `json:"kind"`
 	Version  string    `json:"version"`
 	Released string    `json:"released"`
 	URL      string    `json:"url"`
-	Latest   string    `json:"latest"`
+	Latest   string    `json:"latest,omitempty"`
 	Current  bool      `json:"current,omitempty"`
+	Summary  string    `json:"summary,omitempty"`
 	Patches  []Patch   `json:"patches,omitempty"`
-	Sections []Section `json:"sections"`
+	Sections []Section `json:"sections,omitempty"`
 }
 
 // Load reads every *.json file in fsys (one file per Go minor version) and

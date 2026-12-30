@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.12",
+  "released": "2026-12-08",
+  "url": "https://go.dev/doc/devel/release#go1.26.12",
+  "summary": "security fixes to the mime, mime/multipart, and net/http packages, as well as bug fixes to cgo, the go command, the compiler, the runtime, and the crypto/aes, crypto/fips140, crypto/tls, net, net/http, testing, and time packages."
+}

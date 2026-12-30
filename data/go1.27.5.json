@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.27.5",
+  "released": "2026-12-08",
+  "url": "https://go.dev/doc/devel/release#go1.27.5",
+  "summary": "security fixes to the encoding/json, encoding/json/v2, mime, mime/multipart, and net/http packages, as well as bug fixes to cgo, the go command, the compiler, the runtime, and the crypto/fips140, crypto/tls, encoding/json, net, net/http, and time packages."
+}

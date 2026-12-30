@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.1",
+  "released": "2026-03-05",
+  "url": "https://go.dev/doc/devel/release#go1.26.1",
+  "summary": "security fixes to the crypto/x509, html/template, net/url, and os packages, as well as bug fixes to the go command, the go fix command, the compiler, and the os and reflect packages."
+}

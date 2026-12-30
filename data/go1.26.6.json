@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.6",
+  "released": "2026-08-13",
+  "url": "https://go.dev/doc/devel/release#go1.26.6",
+  "summary": "security fixes to the go command, and the crypto/tls, encoding/asn1, encoding/xml, html/template, net, net/http, and net/url packages, as well as bug fixes to the compiler, the linker, the runtime, and the crypto/tls and os packages."
+}

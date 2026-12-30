@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.27.1",
+  "released": "2026-09-01",
+  "url": "https://go.dev/doc/devel/release#go1.27.1",
+  "summary": "fixes to cgo, the compiler, the runtime, the go fix command, and the database/sql, debug/elf, encoding/json, net/http, os, simd, and simd/archsimd packages."
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.10",
+  "released": "2026-10-19",
+  "url": "https://go.dev/doc/devel/release#go1.26.10",
+  "summary": "security fixes to the crypto/x509 package."
+}

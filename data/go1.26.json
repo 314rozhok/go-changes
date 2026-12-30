@@ -1,4 +1,5 @@
 {
+  "kind": "release",
   "version": "1.26",
   "released": "2026-02-10",
   "url": "https://go.dev/doc/go1.26",

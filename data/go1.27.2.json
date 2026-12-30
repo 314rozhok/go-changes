@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.27.2",
+  "released": "2026-10-08",
+  "url": "https://go.dev/doc/devel/release#go1.27.2",
+  "summary": "security fixes to the go command, and the crypto/tls, html/template, net/http, net/textproto, and os packages, as well as bug fixes to the compiler, the linker, the runtime, the cover tool, the go fix command, vet, and the compress/flate, crypto/mlkem, encoding/json, encoding/json/v2, net/http, and os packages."
+}

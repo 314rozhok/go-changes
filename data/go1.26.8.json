@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.8",
+  "released": "2026-09-01",
+  "url": "https://go.dev/doc/devel/release#go1.26.8",
+  "summary": "fixes to cgo, the compiler, the runtime, and the debug/elf and os packages."
+}

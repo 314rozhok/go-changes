@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.5",
+  "released": "2026-07-07",
+  "url": "https://go.dev/doc/devel/release#go1.26.5",
+  "summary": "security fixes to the crypto/tls and os packages, as well as bug fixes to the compiler, the runtime, the go command, and the net, os, and syscall packages."
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.11",
+  "released": "2026-11-10",
+  "url": "https://go.dev/doc/devel/release#go1.26.11",
+  "summary": "security fixes to cgo, the go command, the compiler, the linker, and the net/http package, as well as bug fixes to the assembler, the compiler, the runtime, toolchain bootstrapping, and the crypto/fips140, crypto/hkdf, crypto/rsa, crypto/tls, net, and net/http packages."
+}

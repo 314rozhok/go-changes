@@ -1,4 +1,5 @@
-// Command gen builds data/releases.json from the official Go release notes.
+// Command gen builds the per-version JSON files under data/ from the official
+// Go release notes and release index on go.dev.
 package main
 
 import (
@@ -43,25 +44,36 @@ type Patch struct {
 }
 
 type Release struct {
+	Kind     string    `json:"kind"`
 	Version  string    `json:"version"`
 	Released string    `json:"released"`
 	URL      string    `json:"url"`
-	Latest   string    `json:"latest"`
+	Latest   string    `json:"latest,omitempty"`
 	Current  bool      `json:"current,omitempty"`
+	Summary  string    `json:"summary,omitempty"`
 	Patches  []Patch   `json:"patches,omitempty"`
-	Sections []Section `json:"sections"`
+	Sections []Section `json:"sections,omitempty"`
+}
+
+type patchInfo struct {
+	Version   string
+	Released  string
+	Summary   string
+	Milestone string
 }
 
 var (
-	reTag   = regexp.MustCompile(`(?s)<[^>]+>`)
-	reSpace = regexp.MustCompile(`\s+`)
-	reH2    = regexp.MustCompile(`(?s)<h2 id="([^"]+)"[^>]*>(.*?)</h2>`)
-	reH3    = regexp.MustCompile(`(?s)<h3 id="([^"]+)"[^>]*>(.*?)</h3>`)
-	reP     = regexp.MustCompile(`(?s)<p>(.*?)</p>`)
-	reLI    = regexp.MustCompile(`(?s)<li>(.*?)</li>`)
-	reLink  = regexp.MustCompile(`(?s)<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>`)
-	reRel   = regexp.MustCompile(`go1\.(\d+)\.(\d+)\s*\(released\s+(\d{4}-\d{2}-\d{2})\)`)
-	reMinor = regexp.MustCompile(`^1\.(\d+)$`)
+	reComment = regexp.MustCompile(`(?s)<!--.*?-->`)
+	reTag     = regexp.MustCompile(`(?s)<[^>]+>`)
+	reSpace   = regexp.MustCompile(`\s+`)
+	reH2      = regexp.MustCompile(`(?s)<h2 id="([^"]+)"[^>]*>(.*?)</h2>`)
+	reH3      = regexp.MustCompile(`(?s)<h3 id="([^"]+)"[^>]*>(.*?)</h3>`)
+	reP       = regexp.MustCompile(`(?s)<p>(.*?)</p>`)
+	reLI      = regexp.MustCompile(`(?s)<li>(.*?)</li>`)
+	reLink    = regexp.MustCompile(`(?s)<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>`)
+	reMinor   = regexp.MustCompile(`^1\.\d+$`)
+	reDate    = regexp.MustCompile(`\(released\s+(\d{4}-\d{2}-\d{2})\)`)
+	rePatchP  = regexp.MustCompile(`(?s)<p id="(go1\.\d+\.\d+)">(.*?)</p>`)
 )
 
 func fetch(url string) (string, error) {
@@ -155,9 +167,9 @@ func summaryOf(block string) string {
 }
 
 // parseNotes extracts the significant sections and their highlights from a
-// go.dev/doc/go1.NN page. Minor library changes and ports are kept short.
+// go.dev/doc/go1.NN page. The huge "Minor changes to the library" list is skipped.
 func parseNotes(page string) []Section {
-	page = regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(page, "")
+	page = reComment.ReplaceAllString(page, "")
 	if i := strings.Index(page, `<div class="Article Article--releaseNotes">`); i >= 0 {
 		page = page[i:]
 	}
@@ -208,34 +220,40 @@ func parseNotes(page string) []Section {
 	return sections
 }
 
-// parseReleases groups the release dates from go.dev/doc/devel/release by minor version.
-func parseReleases(page string) map[string]struct {
-	Released string
-	Patches  []Patch
-} {
-	page = reTag.ReplaceAllString(regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(page, ""), " ")
-	page = html.UnescapeString(page)
-	out := map[string]struct {
-		Released string
-		Patches  []Patch
-	}{}
-	for _, m := range reRel.FindAllStringSubmatch(page, -1) {
-		minor, _ := strconv.Atoi(m[1])
-		patch, _ := strconv.Atoi(m[2])
-		v := fmt.Sprintf("1.%d", minor)
-		entry := out[v]
-		if patch == 0 {
-			entry.Released = m[3]
-		} else {
-			entry.Patches = append(entry.Patches, Patch{Version: fmt.Sprintf("1.%d.%d", minor, patch), Released: m[3]})
+// parseIndex extracts minor release dates and the patch releases with their
+// fix summaries from go.dev/doc/devel/release.
+func parseIndex(page string) (map[string]string, map[string]patchInfo) {
+	page = reComment.ReplaceAllString(page, "")
+	clean := stripTags(page)
+	minorDate := map[string]string{}
+	for _, m := range regexp.MustCompile(`go1\.(\d+)\.0 \(released (\d{4}-\d{2}-\d{2})\)`).FindAllStringSubmatch(clean, -1) {
+		minorDate["1."+m[1]] = m[2]
+	}
+	patches := map[string]patchInfo{}
+	for _, m := range rePatchP.FindAllStringSubmatch(page, -1) {
+		id, block := m[1], m[2]
+		dm := reDate.FindStringSubmatch(block)
+		if dm == nil {
+			continue
 		}
-		out[v] = entry
+		pi := patchInfo{Version: strings.TrimPrefix(id, "go"), Released: dm[1]}
+		text := stripTags(block)
+		// keep the part between the release date and "See the ..."
+		if i := strings.Index(text, ") "); i >= 0 {
+			text = text[i+2:]
+		}
+		if i := strings.Index(text, "See the"); i >= 0 {
+			text = text[:i]
+		}
+		text = strings.TrimSpace(text)
+		text = strings.TrimPrefix(text, "includes ")
+		pi.Summary = shorten(text, 600)
+		if lm := reLink.FindStringSubmatch(block); lm != nil && strings.Contains(lm[1], "github.com") {
+			pi.Milestone = lm[1]
+		}
+		patches[pi.Version] = pi
 	}
-	for v, e := range out {
-		sort.Slice(e.Patches, func(i, j int) bool { return versionLess(e.Patches[i].Version, e.Patches[j].Version) })
-		out[v] = e
-	}
-	return out
+	return minorDate, patches
 }
 
 func versionLess(a, b string) bool {
@@ -250,75 +268,125 @@ func versionLess(a, b string) bool {
 	return len(pa) < len(pb)
 }
 
+func minorOf(v string) int {
+	parts := strings.Split(v, ".")
+	if len(parts) < 2 {
+		return 0
+	}
+	n, _ := strconv.Atoi(parts[1])
+	return n
+}
+
+func writeFile(dir string, r Release) error {
+	b, err := json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		return err
+	}
+	name := filepath.Join(dir, "go"+r.Version+".json")
+	return os.WriteFile(name, append(b, '\n'), 0o644)
+}
+
 func main() {
-	from := flag.String("from", "1.26", "first Go version to include (1.NN)")
-	outDir := flag.String("out", "data", "directory for the per-version files")
+	from := flag.String("from", "1.26", "first Go minor version to include (1.NN)")
+	outDir := flag.String("out", "data", "output directory (one JSON file per version)")
 	flag.Parse()
 
-	relPage, err := fetch(site + "/doc/devel/release")
+	start := minorOf(*from)
+	if start == 0 {
+		fmt.Fprintln(os.Stderr, "bad -from:", *from)
+		os.Exit(1)
+	}
+	page, err := fetch(site + "/doc/devel/release")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	dates := parseReleases(relPage)
-	if len(dates) == 0 {
+	minorDate, patches := parseIndex(page)
+	if len(minorDate) == 0 {
 		fmt.Fprintln(os.Stderr, "no release dates found")
 		os.Exit(1)
 	}
-	start, err := strconv.Atoi(strings.TrimPrefix(*from, "1."))
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "bad -from:", *from)
-		os.Exit(1)
-	}
-	minors := make([]int, 0, len(dates))
-	for v := range dates {
-		if m := reMinor.FindStringSubmatch(v); m != nil {
-			n, _ := strconv.Atoi(m[1])
-			minors = append(minors, n)
+
+	var minors []int
+	latestMinor := 0
+	for v := range minorDate {
+		n := minorOf(v)
+		minors = append(minors, n)
+		if n > latestMinor {
+			latestMinor = n
 		}
 	}
 	sort.Ints(minors)
-	latest := fmt.Sprintf("1.%d", minors[len(minors)-1])
 
 	if err := os.MkdirAll(*outDir, 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+
+	// drop stale per-version files in the range we regenerate
+	old, _ := filepath.Glob(filepath.Join(*outDir, "go1.*.json"))
+	for _, f := range old {
+		base := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "go"), ".json")
+		if minorOf(base) >= start {
+			_ = os.Remove(f)
+		}
+	}
+
 	var written []string
 	for _, n := range minors {
 		if n < start {
 			continue
 		}
 		v := fmt.Sprintf("1.%d", n)
-		page, err := fetch(site + "/doc/go" + v)
+		notesPage, err := fetch(site + "/doc/go" + v)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		rel := Release{Version: v, URL: site + "/doc/go" + v, Sections: parseNotes(page)}
-		if d, ok := dates[v]; ok {
-			rel.Released = d.Released
-			rel.Patches = d.Patches
-			if len(d.Patches) > 0 {
-				rel.Latest = d.Patches[len(d.Patches)-1].Version
-			} else {
-				rel.Latest = v + ".0"
+		rel := Release{
+			Kind:     "release",
+			Version:  v,
+			Released: minorDate[v],
+			URL:      site + "/doc/go" + v,
+			Current:  n == latestMinor,
+			Sections: parseNotes(notesPage),
+		}
+		// patches of this minor, in order
+		var pv []string
+		for k := range patches {
+			if minorOf(k) == n {
+				pv = append(pv, k)
 			}
 		}
-		if v == latest {
-			rel.Current = true
+		sort.Slice(pv, func(i, j int) bool { return versionLess(pv[i], pv[j]) })
+		for _, p := range pv {
+			rel.Patches = append(rel.Patches, Patch{Version: p, Released: patches[p].Released})
 		}
-		b, err := json.MarshalIndent(rel, "", "  ")
-		if err != nil {
+		rel.Latest = v + ".0"
+		if len(pv) > 0 {
+			rel.Latest = pv[len(pv)-1]
+		}
+		if err := writeFile(*outDir, rel); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		file := filepath.Join(*outDir, "go"+v+".json")
-		if err := os.WriteFile(file, append(b, '\n'), 0o644); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+		written = append(written, "go"+v+".json")
+
+		for _, p := range pv {
+			pi := patches[p]
+			pr := Release{
+				Kind:     "patch",
+				Version:  pi.Version,
+				Released: pi.Released,
+				URL:      site + "/doc/devel/release#go" + pi.Version,
+				Summary:  pi.Summary,
+			}
+			if err := writeFile(*outDir, pr); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			written = append(written, "go"+pi.Version+".json")
 		}
-		written = append(written, file)
 	}
 	fmt.Printf("wrote %d files: %s\n", len(written), strings.Join(written, ", "))
 }

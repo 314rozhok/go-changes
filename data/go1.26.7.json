@@ -1,0 +1,7 @@
+{
+  "kind": "patch",
+  "version": "1.26.7",
+  "released": "2026-08-19",
+  "url": "https://go.dev/doc/devel/release#go1.26.7",
+  "summary": "fixes to the net/http package."
+}

@@ -18,7 +18,8 @@ import (
 	"time"
 )
 
-const site = "https://go.dev"
+// site is a variable so tests can point it at a local test server.
+var site = "https://go.dev"
 
 type Link struct {
 	Title string `json:"title"`

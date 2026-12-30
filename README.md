@@ -38,8 +38,22 @@ Changes to the language
 [Enter] далее · [b] назад · [q] выход:
 ```
 
-Keys: **Enter** — next change, **b** — previous, **q** — back to the version menu.
+Keys: **Enter** — next change, **b** — previous, **d** — run the demo program
+for this change (when one exists), **q** — back to the version menu.
 For a patch release the program shows a single screen with the list of fixes.
+
+Each screen prints a progress bar and the step counter (\`3/16\`), the section,
+the highlight text, links and a link to the official release notes. Colors and
+screen clearing are enabled only in a real terminal; use \`-no-color\` to
+force plain output.
+
+## Demo programs
+
+\`demos/\` contains small runnable examples embedded into the binary:
+\`go1.26/language\` (\`new(expr)\`), \`go1.27/language\` (generic methods),
+\`go1.27/uuid\` (new uuid package), \`go1.27/jsonv2\` (\`encoding/json/v2\`).
+They are shown on the matching screen and executed with \`d\` (the \`go\` toolchain
+is required for running them).
 
 ## Non-interactive use
 

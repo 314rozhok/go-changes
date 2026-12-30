@@ -1,0 +1,309 @@
+{
+  "version": "1.27",
+  "released": "2026-08-19",
+  "url": "https://go.dev/doc/go1.27",
+  "latest": "1.27.5",
+  "current": true,
+  "patches": [
+    {
+      "version": "1.27.1",
+      "released": "2026-09-01"
+    },
+    {
+      "version": "1.27.2",
+      "released": "2026-10-08"
+    },
+    {
+      "version": "1.27.3",
+      "released": "2026-10-19"
+    },
+    {
+      "version": "1.27.4",
+      "released": "2026-11-10"
+    },
+    {
+      "version": "1.27.5",
+      "released": "2026-12-08"
+    }
+  ],
+  "sections": [
+    {
+      "id": "language",
+      "title": "Changes to the language",
+      "items": [
+        {
+          "id": "language",
+          "title": "Changes to the language",
+          "summary": "Go 1.27 now supports generic methods: a method declaration may declare its own type parameters. This widely anticipated change allows adding generic functions within the namespace of a particular data type where before one had to declare such functions with a scope of the entire package.",
+          "links": [
+            {
+              "title": "generic methods",
+              "url": "https://go.dev/issue/77273"
+            },
+            {
+              "title": "method declaration",
+              "url": "https://go.dev/ref/spec#Method_declarations"
+            },
+            {
+              "title": "type parameters",
+              "url": "https://go.dev/ref/spec#Type_parameter_declarations"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools",
+      "items": [
+        {
+          "id": "go-command",
+          "title": "Go command",
+          "summary": "The go command no longer has support for the bzr version control system. It will no longer be able to directly fetch modules hosted on bzr servers. Starting with Go 1.27, the go command now recognizes a GODEBUG setting for which support was removed (such as asynctimerchan, see below) if it appears in go.mod files (godebug entries) and .go source files (//go:debug comments).",
+          "links": [
+            {
+              "title": "Go 1 compatibility guarantee",
+              "url": "https://go.dev/doc/go1compat"
+            },
+            {
+              "title": "cmd/test2json help",
+              "url": "https://go.dev/cmd/test2json#hdr-Output_Format"
+            }
+          ]
+        },
+        {
+          "id": "gofmt",
+          "title": "Gofmt",
+          "summary": "This release includes a fix to the logic used by gofmt (and go/format) in deciding column alignment. The previous logic caused the behavior of gofmt to vary slightly across CPU architectures. The new logic changes the alignment decision for a small number of files, so running gofmt from Go 1.27 on previously formatted code may produce minor whitespace changes.",
+          "links": [
+            {
+              "title": "go/format",
+              "url": "https://go.dev/pkg/go/format"
+            }
+          ]
+        },
+        {
+          "id": "vet",
+          "title": "Vet",
+          "summary": "The printf analyzer now reports calls such as fmt.Errorf(\"...: %w\", p) in which the %w operand p has type *E, where the type E itself implements error. Wrapping a pointer in this way is usually a latent bug since it causes spurious failures of operations that test for a particular error type, such as a type assertion or call to errors.Is.",
+          "links": [
+            {
+              "title": "printf",
+              "url": "https://pkg.go.dev/golang.org/x/tools/go/analysis/passes/printf"
+            },
+            {
+              "title": "errors.Is",
+              "url": "https://go.dev/pkg/errors#Is"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "title": "Trace",
+          "summary": "go tool trace’s -http command-line option now restricts the listen address to localhost when passed only a port (e.g., -http=:6060). This change makes go tool trace consistent with the behavior of go tool pprof’s -http flag. To listen on all addresses, explicitly include the specified address (e.g., -http=0.0.0.0:6060)."
+        }
+      ]
+    },
+    {
+      "id": "runtime",
+      "title": "Runtime",
+      "items": [
+        {
+          "id": "faster-memory-allocation",
+          "title": "Faster memory allocation",
+          "summary": "The compiler now generates calls to size-specialized memory allocation routines, reducing the cost of some small (\u003c80 byte) memory allocations by up to 30%. Improvements vary depending on the workload, but the overall improvement is expected to be ~1% in real allocation-heavy programs. This causes the binary size to increase by about 60 KB (independent of the workload).",
+          "links": [
+            {
+              "title": "file an issue",
+              "url": "https://go.dev/issue/new"
+            }
+          ]
+        },
+        {
+          "id": "goroutineleak-profiles",
+          "title": "Goroutine leak profile",
+          "summary": "A new profile type that reports leaked goroutines, previously available as an experiment in Go 1.26, is now generally available. The new profile type, named goroutineleak, is supported in the runtime/pprof package. It is also available as the net/http/pprof endpoint /debug/pprof/goroutineleak.",
+          "links": [
+            {
+              "title": "Go 1.26",
+              "url": "https://go.dev/doc/go1.26#goroutineleak-profiles"
+            },
+            {
+              "title": "runtime/pprof",
+              "url": "https://go.dev/pkg/runtime/pprof"
+            },
+            {
+              "title": "net/http/pprof",
+              "url": "https://go.dev/pkg/net/http/pprof"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compiler",
+      "title": "Compiler",
+      "items": [
+        {
+          "id": "compiler",
+          "title": "Compiler",
+          "summary": "The compiler now resolves a relative filename in a //line or /*line*/ directive against the directory of the file containing the directive, matching the behavior of go/scanner. Absolute filenames are unaffected. See #70478. The compiler now generates simpler names for function literals (closures). Previously, when the containing function is inlined, the function literal’s name can get quite long.",
+          "links": [
+            {
+              "title": "go/scanner",
+              "url": "https://go.dev/pkg/go/scanner"
+            },
+            {
+              "title": "#70478",
+              "url": "https://go.dev/issue/70478"
+            },
+            {
+              "title": "incorrectly",
+              "url": "https://go.dev/pkg/reflect#Value.Pointer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linker",
+      "title": "Linker",
+      "items": [
+        {
+          "id": "linker",
+          "title": "Linker",
+          "summary": "When targeting macOS, the linker now accepts -macos and -macsdk command-line options, which specify the OS and SDK versions in the LC_BUILD_VERSION load command. By default, it selects the oldest supported macOS version (currently 13.0.0) and a recent SDK version (currently 26.2.0)."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Standard library",
+      "items": [
+        {
+          "id": "jsonv2",
+          "title": "New encoding/json/v2 and encoding/json/jsontext packages",
+          "summary": "Two new packages are now available: The encoding/json/v2 package is a major revision of encoding/json. It provides Marshal, MarshalWrite, MarshalEncode, Unmarshal, UnmarshalRead, and UnmarshalDecode, all of which accept variadic Options arguments to configure marshaling and unmarshaling behavior.",
+          "links": [
+            {
+              "title": "encoding/json/v2",
+              "url": "https://go.dev/pkg/encoding/json/v2"
+            },
+            {
+              "title": "encoding/json",
+              "url": "https://go.dev/pkg/encoding/json"
+            },
+            {
+              "title": "Marshal",
+              "url": "https://go.dev/pkg/encoding/json/v2#Marshal"
+            }
+          ]
+        },
+        {
+          "id": "crypto_mldsa",
+          "title": "New crypto/mldsa package",
+          "summary": "The new crypto/mldsa package implements the post-quantum ML-DSA signature scheme specified in FIPS 204. crypto/x509 now supports ML-DSA private keys, public keys, and signatures.",
+          "links": [
+            {
+              "title": "crypto/mldsa",
+              "url": "https://go.dev/pkg/crypto/mldsa"
+            },
+            {
+              "title": "crypto/x509",
+              "url": "https://go.dev/pkg/crypto/x509"
+            },
+            {
+              "title": "crypto/tls",
+              "url": "https://go.dev/pkg/crypto/tls"
+            }
+          ]
+        },
+        {
+          "id": "uuid",
+          "title": "New uuid package",
+          "summary": "The new uuid package generates and parses UUIDs.",
+          "links": [
+            {
+              "title": "uuid",
+              "url": "https://go.dev/pkg/uuid"
+            }
+          ]
+        },
+        {
+          "id": "simd",
+          "title": "New experimental simd package",
+          "summary": "Go 1.27 introduces a new experimental simd package that provides portable and vector-size-agnostic SIMD support. It will make use of the hardware instructions if they are available. This package is enabled by setting the environment variable GOEXPERIMENT=simd at build time. The simd package is available on all architectures, and provides vector types of unspecified size such as Int8s and Float32s.",
+          "links": [
+            {
+              "title": "simd",
+              "url": "https://go.dev/pkg/simd"
+            },
+            {
+              "title": "Int8s",
+              "url": "https://go.dev/pkg/simd#Int8s"
+            },
+            {
+              "title": "Float32s",
+              "url": "https://go.dev/pkg/simd#Float32s"
+            }
+          ]
+        },
+        {
+          "id": "archsimd",
+          "title": "Experimental simd/archsimd package",
+          "summary": "Go 1.27 continues the experimental support for SIMD operations in the simd/archsimd package that began in Go 1.26. This release revises the amd64 API and adds support for arm64 “Neon” 128-bit SIMD and WebAssembly 128-bit SIMD. The simd/archsimd package is enabled by setting the environment variable GOEXPERIMENT=simd at build time. This package provides access to architecture-specific SIMD operations.",
+          "links": [
+            {
+              "title": "simd/archsimd",
+              "url": "https://go.dev/pkg/simd/archsimd/"
+            },
+            {
+              "title": "Go 1.26",
+              "url": "https://go.dev/doc/go1.26#simd"
+            },
+            {
+              "title": "package documentation",
+              "url": "https://go.dev/pkg/simd/archsimd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "title": "Ports",
+      "items": [
+        {
+          "id": "darwin",
+          "title": "Darwin",
+          "summary": "As announced in the Go 1.26 release notes, Go 1.27 requires macOS 13 Ventura or later; support for previous versions has been discontinued.",
+          "links": [
+            {
+              "title": "announced",
+              "url": "go1.26#darwin"
+            }
+          ]
+        },
+        {
+          "id": "ppc64",
+          "title": "PowerPC",
+          "summary": "On the big-endian 64-bit PowerPC port on Linux (GOOS=linux GOARCH=ppc64), the Go toolchain now generates binaries that use the ELFv2 system ABI. ELFv2 support requires Linux kernel 3.13 or later. RHEL7 backported this support to its 3.10 kernel. Cgo, position-independent executables (PIE), and external linking are now supported.",
+          "links": [
+            {
+              "title": "Why Go",
+              "url": "https://go.dev/solutions/"
+            },
+            {
+              "title": "Use Cases",
+              "url": "https://go.dev/solutions/use-cases"
+            },
+            {
+              "title": "Case Studies",
+              "url": "https://go.dev/solutions/case-studies"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

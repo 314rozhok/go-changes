@@ -1,0 +1,639 @@
+{
+  "generated": "2026-12-30",
+  "source": "https://go.dev/doc/devel/release",
+  "releases": [
+    {
+      "version": "1.26",
+      "released": "2026-02-10",
+      "url": "https://go.dev/doc/go1.26",
+      "latest": "1.26.12",
+      "patches": [
+        {
+          "version": "1.26.1",
+          "released": "2026-03-05"
+        },
+        {
+          "version": "1.26.2",
+          "released": "2026-04-07"
+        },
+        {
+          "version": "1.26.3",
+          "released": "2026-05-07"
+        },
+        {
+          "version": "1.26.4",
+          "released": "2026-06-02"
+        },
+        {
+          "version": "1.26.5",
+          "released": "2026-07-07"
+        },
+        {
+          "version": "1.26.6",
+          "released": "2026-08-13"
+        },
+        {
+          "version": "1.26.7",
+          "released": "2026-08-19"
+        },
+        {
+          "version": "1.26.8",
+          "released": "2026-09-01"
+        },
+        {
+          "version": "1.26.9",
+          "released": "2026-10-08"
+        },
+        {
+          "version": "1.26.10",
+          "released": "2026-10-19"
+        },
+        {
+          "version": "1.26.11",
+          "released": "2026-11-10"
+        },
+        {
+          "version": "1.26.12",
+          "released": "2026-12-08"
+        }
+      ],
+      "sections": [
+        {
+          "id": "language",
+          "title": "Changes to the language",
+          "items": [
+            {
+              "id": "language",
+              "title": "Changes to the language",
+              "summary": "The built-in new function, which creates a new variable, now allows its operand to be an expression, specifying the initial value of the variable. This feature is particularly useful when working with serialization packages such as encoding/json or protocol buffers that use a pointer to represent an optional value, as it enables an optional field to be populated in a simple expression, for example:"
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "title": "Tools",
+          "items": [
+            {
+              "id": "go-command",
+              "title": "Go command",
+              "summary": "The venerable go fix command has been completely revamped and is now the home of Go’s modernizers. It provides a dependable, push-button way to update Go code bases to the latest idioms and core library APIs.",
+              "links": [
+                {
+                  "title": "//go:fix inline directives",
+                  "url": "https://pkg.go.dev/golang.org/x/tools/go/analysis/passes/inline#hdr-Analyzer_inline"
+                },
+                {
+                  "title": "report it",
+                  "url": "https://go.dev/issue/new"
+                },
+                {
+                  "title": "Go analysis framework",
+                  "url": "https://pkg.go.dev/golang.org/x/tools/go/analysis"
+                }
+              ]
+            },
+            {
+              "id": "pprof",
+              "title": "Pprof",
+              "summary": "The pprof tool web UI, enabled with the -http flag, now defaults to the flame graph view. The previous graph view is available in the “View -\u003e Graph” menu, or via /ui/graph."
+            }
+          ]
+        },
+        {
+          "id": "runtime",
+          "title": "Runtime",
+          "items": [
+            {
+              "id": "new-garbage-collector",
+              "title": "New garbage collector",
+              "summary": "The Green Tea garbage collector, previously available as an experiment in Go 1.25, is now enabled by default after incorporating feedback. This garbage collector’s design improves the performance of marking and scanning small objects through better locality and CPU scalability.",
+              "links": [
+                {
+                  "title": "file an issue",
+                  "url": "https://go.dev/issue/new"
+                }
+              ]
+            },
+            {
+              "id": "faster-cgo-calls",
+              "title": "Faster cgo calls",
+              "summary": "The baseline runtime overhead of cgo calls has been reduced by ~30%."
+            },
+            {
+              "id": "heap-base-address-randomization",
+              "title": "Heap base address randomization",
+              "summary": "On 64-bit platforms, the runtime now randomizes the heap base address at startup. This is a security enhancement that makes it harder for attackers to predict memory addresses and exploit vulnerabilities when using cgo. This feature may be disabled by setting GOEXPERIMENT=norandomizedheapbase64 at build time. This opt-out setting is expected to be removed in a future Go release."
+            },
+            {
+              "id": "goroutineleak-profiles",
+              "title": "Experimental goroutine leak profile",
+              "summary": "A new profile type that reports leaked goroutines is now available as an experiment. The new profile type, named goroutineleak in the runtime/pprof package, may be enabled by setting GOEXPERIMENT=goroutineleakprofile at build time. Enabling the experiment also makes the profile available as a net/http/pprof endpoint, /debug/pprof/goroutineleak.",
+              "links": [
+                {
+                  "title": "runtime/pprof",
+                  "url": "https://go.dev/pkg/runtime/pprof"
+                },
+                {
+                  "title": "net/http/pprof",
+                  "url": "https://go.dev/pkg/net/http/pprof"
+                },
+                {
+                  "title": "sync.Mutex",
+                  "url": "https://go.dev/pkg/sync#Mutex"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "compiler",
+          "title": "Compiler",
+          "items": [
+            {
+              "id": "compiler",
+              "title": "Compiler",
+              "summary": "The compiler can now allocate the backing store for slices on the stack in more situations, which improves performance. If this change is causing trouble, the bisect tool can be used to find the allocation causing trouble using the -compile=variablemake flag. All such new stack allocations can also be turned off using -gcflags=all=-d=variablemakehash=n.",
+              "links": [
+                {
+                  "title": "bisect tool",
+                  "url": "https://pkg.go.dev/golang.org/x/tools/cmd/bisect"
+                },
+                {
+                  "title": "file an issue",
+                  "url": "https://go.dev/issue/new"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "linker",
+          "title": "Linker",
+          "items": [
+            {
+              "id": "linker",
+              "title": "Linker",
+              "summary": "On 64-bit ARM-based Windows (the windows/arm64 port), the linker now supports internal linking mode of cgo programs, which can be requested with the -ldflags=-linkmode=internal flag. There are several minor changes to executable files. These changes do not affect running Go programs."
+            }
+          ]
+        },
+        {
+          "id": "bootstrap",
+          "title": "Bootstrap",
+          "items": [
+            {
+              "id": "bootstrap",
+              "title": "Bootstrap",
+              "summary": "As mentioned in the Go 1.24 release notes, Go 1.26 now requires Go 1.24.6 or later for bootstrap. We expect that Go 1.28 will require a minor release of Go 1.26 or later for bootstrap.",
+              "links": [
+                {
+                  "title": "Go 1.24 release notes",
+                  "url": "https://go.dev/doc/go1.24#bootstrap"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "library",
+          "title": "Standard library",
+          "items": [
+            {
+              "id": "new-cryptohpke-package",
+              "title": "New crypto/hpke package",
+              "summary": "The new crypto/hpke package implements Hybrid Public Key Encryption (HPKE) as specified in RFC 9180, including support for post-quantum hybrid KEMs.",
+              "links": [
+                {
+                  "title": "crypto/hpke",
+                  "url": "https://go.dev/pkg/crypto/hpke"
+                },
+                {
+                  "title": "RFC 9180",
+                  "url": "https://rfc-editor.org/rfc/rfc9180.html"
+                }
+              ]
+            },
+            {
+              "id": "simd",
+              "title": "New experimental simd/archsimd package",
+              "summary": "Go 1.26 introduces a new experimental simd/archsimd package, which can be enabled by setting the environment variable GOEXPERIMENT=simd at build time. This package provides access to architecture-specific SIMD operations. It is currently available on the amd64 architecture and supports 128-bit, 256-bit, and 512-bit vector types, such as Int8x16 and Float64x8, with operations such as Int8x16.Add.",
+              "links": [
+                {
+                  "title": "simd/archsimd",
+                  "url": "https://go.dev/pkg/simd/archsimd/"
+                },
+                {
+                  "title": "Int8x16",
+                  "url": "https://go.dev/pkg/simd/archsimd#Int8x16"
+                },
+                {
+                  "title": "Float64x8",
+                  "url": "https://go.dev/pkg/simd/archsimd#Float64x8"
+                }
+              ]
+            },
+            {
+              "id": "new-experimental-runtimesecret-package",
+              "title": "New experimental runtime/secret package",
+              "summary": "The new runtime/secret package is available as an experiment, which can be enabled by setting the environment variable GOEXPERIMENT=runtimesecret at build time. It provides a facility for securely erasing temporaries used in code that manipulates secret information—typically cryptographic in nature—such as registers, stack, new heap allocations.",
+              "links": [
+                {
+                  "title": "runtime/secret",
+                  "url": "https://go.dev/pkg/runtime/secret"
+                },
+                {
+                  "title": "forward secrecy",
+                  "url": "https://en.wikipedia.org/wiki/Forward_secrecy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ports",
+          "title": "Ports",
+          "items": [
+            {
+              "id": "darwin",
+              "title": "Darwin",
+              "summary": "Go 1.26 is the last release that will run on macOS 12 Monterey. Go 1.27 will require macOS 13 Ventura or later."
+            },
+            {
+              "id": "freebsd",
+              "title": "FreeBSD",
+              "summary": "The freebsd/riscv64 port (GOOS=freebsd GOARCH=riscv64) has been marked broken. See issue 76475 for details.",
+              "links": [
+                {
+                  "title": "broken",
+                  "url": "https://go.dev/wiki/PortingPolicy#broken-ports"
+                },
+                {
+                  "title": "issue 76475",
+                  "url": "https://go.dev/issue/76475"
+                }
+              ]
+            },
+            {
+              "id": "windows",
+              "title": "Windows",
+              "summary": "As announced in the Go 1.25 release notes, the broken 32-bit windows/arm port (GOOS=windows GOARCH=arm) has been removed.",
+              "links": [
+                {
+                  "title": "announced",
+                  "url": "https://go.dev/doc/go1.25#windows"
+                },
+                {
+                  "title": "broken",
+                  "url": "https://go.dev/doc/go1.24#windows"
+                }
+              ]
+            },
+            {
+              "id": "powerpc",
+              "title": "PowerPC",
+              "summary": "Go 1.26 is the last release that supports the ELFv1 ABI on the big-endian 64-bit PowerPC port on Linux (GOOS=linux GOARCH=ppc64). It will switch to the ELFv2 ABI in Go 1.27. As the port does not currently support linking against other ELF objects, we expect this change to be transparent to users."
+            },
+            {
+              "id": "risc-v",
+              "title": "RISC-V",
+              "summary": "The linux/riscv64 port now supports the race detector."
+            },
+            {
+              "id": "s390x",
+              "title": "S390X",
+              "summary": "The s390x port now supports passing function arguments and results using registers."
+            },
+            {
+              "id": "wasm",
+              "title": "WebAssembly",
+              "summary": "The compiler now unconditionally makes use of the sign extension and non-trapping floating-point to integer conversion instructions. These features have been standardized since at least Wasm 2.0. The corresponding GOWASM settings, signext and satconv, are now ignored.",
+              "links": [
+                {
+                  "title": "Why Go",
+                  "url": "https://go.dev/solutions/"
+                },
+                {
+                  "title": "Use Cases",
+                  "url": "https://go.dev/solutions/use-cases"
+                },
+                {
+                  "title": "Case Studies",
+                  "url": "https://go.dev/solutions/case-studies"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.27",
+      "released": "2026-08-19",
+      "url": "https://go.dev/doc/go1.27",
+      "latest": "1.27.5",
+      "current": true,
+      "patches": [
+        {
+          "version": "1.27.1",
+          "released": "2026-09-01"
+        },
+        {
+          "version": "1.27.2",
+          "released": "2026-10-08"
+        },
+        {
+          "version": "1.27.3",
+          "released": "2026-10-19"
+        },
+        {
+          "version": "1.27.4",
+          "released": "2026-11-10"
+        },
+        {
+          "version": "1.27.5",
+          "released": "2026-12-08"
+        }
+      ],
+      "sections": [
+        {
+          "id": "language",
+          "title": "Changes to the language",
+          "items": [
+            {
+              "id": "language",
+              "title": "Changes to the language",
+              "summary": "Go 1.27 now supports generic methods: a method declaration may declare its own type parameters. This widely anticipated change allows adding generic functions within the namespace of a particular data type where before one had to declare such functions with a scope of the entire package.",
+              "links": [
+                {
+                  "title": "generic methods",
+                  "url": "https://go.dev/issue/77273"
+                },
+                {
+                  "title": "method declaration",
+                  "url": "https://go.dev/ref/spec#Method_declarations"
+                },
+                {
+                  "title": "type parameters",
+                  "url": "https://go.dev/ref/spec#Type_parameter_declarations"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "title": "Tools",
+          "items": [
+            {
+              "id": "go-command",
+              "title": "Go command",
+              "summary": "The go command no longer has support for the bzr version control system. It will no longer be able to directly fetch modules hosted on bzr servers. Starting with Go 1.27, the go command now recognizes a GODEBUG setting for which support was removed (such as asynctimerchan, see below) if it appears in go.mod files (godebug entries) and .go source files (//go:debug comments).",
+              "links": [
+                {
+                  "title": "Go 1 compatibility guarantee",
+                  "url": "https://go.dev/doc/go1compat"
+                },
+                {
+                  "title": "cmd/test2json help",
+                  "url": "https://go.dev/cmd/test2json#hdr-Output_Format"
+                }
+              ]
+            },
+            {
+              "id": "gofmt",
+              "title": "Gofmt",
+              "summary": "This release includes a fix to the logic used by gofmt (and go/format) in deciding column alignment. The previous logic caused the behavior of gofmt to vary slightly across CPU architectures. The new logic changes the alignment decision for a small number of files, so running gofmt from Go 1.27 on previously formatted code may produce minor whitespace changes.",
+              "links": [
+                {
+                  "title": "go/format",
+                  "url": "https://go.dev/pkg/go/format"
+                }
+              ]
+            },
+            {
+              "id": "vet",
+              "title": "Vet",
+              "summary": "The printf analyzer now reports calls such as fmt.Errorf(\"...: %w\", p) in which the %w operand p has type *E, where the type E itself implements error. Wrapping a pointer in this way is usually a latent bug since it causes spurious failures of operations that test for a particular error type, such as a type assertion or call to errors.Is.",
+              "links": [
+                {
+                  "title": "printf",
+                  "url": "https://pkg.go.dev/golang.org/x/tools/go/analysis/passes/printf"
+                },
+                {
+                  "title": "errors.Is",
+                  "url": "https://go.dev/pkg/errors#Is"
+                }
+              ]
+            },
+            {
+              "id": "trace",
+              "title": "Trace",
+              "summary": "go tool trace’s -http command-line option now restricts the listen address to localhost when passed only a port (e.g., -http=:6060). This change makes go tool trace consistent with the behavior of go tool pprof’s -http flag. To listen on all addresses, explicitly include the specified address (e.g., -http=0.0.0.0:6060)."
+            }
+          ]
+        },
+        {
+          "id": "runtime",
+          "title": "Runtime",
+          "items": [
+            {
+              "id": "faster-memory-allocation",
+              "title": "Faster memory allocation",
+              "summary": "The compiler now generates calls to size-specialized memory allocation routines, reducing the cost of some small (\u003c80 byte) memory allocations by up to 30%. Improvements vary depending on the workload, but the overall improvement is expected to be ~1% in real allocation-heavy programs. This causes the binary size to increase by about 60 KB (independent of the workload).",
+              "links": [
+                {
+                  "title": "file an issue",
+                  "url": "https://go.dev/issue/new"
+                }
+              ]
+            },
+            {
+              "id": "goroutineleak-profiles",
+              "title": "Goroutine leak profile",
+              "summary": "A new profile type that reports leaked goroutines, previously available as an experiment in Go 1.26, is now generally available. The new profile type, named goroutineleak, is supported in the runtime/pprof package. It is also available as the net/http/pprof endpoint /debug/pprof/goroutineleak.",
+              "links": [
+                {
+                  "title": "Go 1.26",
+                  "url": "https://go.dev/doc/go1.26#goroutineleak-profiles"
+                },
+                {
+                  "title": "runtime/pprof",
+                  "url": "https://go.dev/pkg/runtime/pprof"
+                },
+                {
+                  "title": "net/http/pprof",
+                  "url": "https://go.dev/pkg/net/http/pprof"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "compiler",
+          "title": "Compiler",
+          "items": [
+            {
+              "id": "compiler",
+              "title": "Compiler",
+              "summary": "The compiler now resolves a relative filename in a //line or /*line*/ directive against the directory of the file containing the directive, matching the behavior of go/scanner. Absolute filenames are unaffected. See #70478. The compiler now generates simpler names for function literals (closures). Previously, when the containing function is inlined, the function literal’s name can get quite long.",
+              "links": [
+                {
+                  "title": "go/scanner",
+                  "url": "https://go.dev/pkg/go/scanner"
+                },
+                {
+                  "title": "#70478",
+                  "url": "https://go.dev/issue/70478"
+                },
+                {
+                  "title": "incorrectly",
+                  "url": "https://go.dev/pkg/reflect#Value.Pointer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "linker",
+          "title": "Linker",
+          "items": [
+            {
+              "id": "linker",
+              "title": "Linker",
+              "summary": "When targeting macOS, the linker now accepts -macos and -macsdk command-line options, which specify the OS and SDK versions in the LC_BUILD_VERSION load command. By default, it selects the oldest supported macOS version (currently 13.0.0) and a recent SDK version (currently 26.2.0)."
+            }
+          ]
+        },
+        {
+          "id": "library",
+          "title": "Standard library",
+          "items": [
+            {
+              "id": "jsonv2",
+              "title": "New encoding/json/v2 and encoding/json/jsontext packages",
+              "summary": "Two new packages are now available: The encoding/json/v2 package is a major revision of encoding/json. It provides Marshal, MarshalWrite, MarshalEncode, Unmarshal, UnmarshalRead, and UnmarshalDecode, all of which accept variadic Options arguments to configure marshaling and unmarshaling behavior.",
+              "links": [
+                {
+                  "title": "encoding/json/v2",
+                  "url": "https://go.dev/pkg/encoding/json/v2"
+                },
+                {
+                  "title": "encoding/json",
+                  "url": "https://go.dev/pkg/encoding/json"
+                },
+                {
+                  "title": "Marshal",
+                  "url": "https://go.dev/pkg/encoding/json/v2#Marshal"
+                }
+              ]
+            },
+            {
+              "id": "crypto_mldsa",
+              "title": "New crypto/mldsa package",
+              "summary": "The new crypto/mldsa package implements the post-quantum ML-DSA signature scheme specified in FIPS 204. crypto/x509 now supports ML-DSA private keys, public keys, and signatures.",
+              "links": [
+                {
+                  "title": "crypto/mldsa",
+                  "url": "https://go.dev/pkg/crypto/mldsa"
+                },
+                {
+                  "title": "crypto/x509",
+                  "url": "https://go.dev/pkg/crypto/x509"
+                },
+                {
+                  "title": "crypto/tls",
+                  "url": "https://go.dev/pkg/crypto/tls"
+                }
+              ]
+            },
+            {
+              "id": "uuid",
+              "title": "New uuid package",
+              "summary": "The new uuid package generates and parses UUIDs.",
+              "links": [
+                {
+                  "title": "uuid",
+                  "url": "https://go.dev/pkg/uuid"
+                }
+              ]
+            },
+            {
+              "id": "simd",
+              "title": "New experimental simd package",
+              "summary": "Go 1.27 introduces a new experimental simd package that provides portable and vector-size-agnostic SIMD support. It will make use of the hardware instructions if they are available. This package is enabled by setting the environment variable GOEXPERIMENT=simd at build time. The simd package is available on all architectures, and provides vector types of unspecified size such as Int8s and Float32s.",
+              "links": [
+                {
+                  "title": "simd",
+                  "url": "https://go.dev/pkg/simd"
+                },
+                {
+                  "title": "Int8s",
+                  "url": "https://go.dev/pkg/simd#Int8s"
+                },
+                {
+                  "title": "Float32s",
+                  "url": "https://go.dev/pkg/simd#Float32s"
+                }
+              ]
+            },
+            {
+              "id": "archsimd",
+              "title": "Experimental simd/archsimd package",
+              "summary": "Go 1.27 continues the experimental support for SIMD operations in the simd/archsimd package that began in Go 1.26. This release revises the amd64 API and adds support for arm64 “Neon” 128-bit SIMD and WebAssembly 128-bit SIMD. The simd/archsimd package is enabled by setting the environment variable GOEXPERIMENT=simd at build time. This package provides access to architecture-specific SIMD operations.",
+              "links": [
+                {
+                  "title": "simd/archsimd",
+                  "url": "https://go.dev/pkg/simd/archsimd/"
+                },
+                {
+                  "title": "Go 1.26",
+                  "url": "https://go.dev/doc/go1.26#simd"
+                },
+                {
+                  "title": "package documentation",
+                  "url": "https://go.dev/pkg/simd/archsimd"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ports",
+          "title": "Ports",
+          "items": [
+            {
+              "id": "darwin",
+              "title": "Darwin",
+              "summary": "As announced in the Go 1.26 release notes, Go 1.27 requires macOS 13 Ventura or later; support for previous versions has been discontinued.",
+              "links": [
+                {
+                  "title": "announced",
+                  "url": "go1.26#darwin"
+                }
+              ]
+            },
+            {
+              "id": "ppc64",
+              "title": "PowerPC",
+              "summary": "On the big-endian 64-bit PowerPC port on Linux (GOOS=linux GOARCH=ppc64), the Go toolchain now generates binaries that use the ELFv2 system ABI. ELFv2 support requires Linux kernel 3.13 or later. RHEL7 backported this support to its 3.10 kernel. Cgo, position-independent executables (PIE), and external linking are now supported.",
+              "links": [
+                {
+                  "title": "Why Go",
+                  "url": "https://go.dev/solutions/"
+                },
+                {
+                  "title": "Use Cases",
+                  "url": "https://go.dev/solutions/use-cases"
+                },
+                {
+                  "title": "Case Studies",
+                  "url": "https://go.dev/solutions/case-studies"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

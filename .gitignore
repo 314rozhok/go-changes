@@ -1,0 +1,4 @@
+/server
+/bin/
+*.test
+.DS_Store
